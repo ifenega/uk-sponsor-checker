@@ -93,4 +93,4 @@ tests/                 unit tests and fixtures
 
 ## Data licence
 
-Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). This project is not affiliated with the Home Office.
+Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). This is an unofficial project. It is not affiliated with or endorsed by the Home Office.

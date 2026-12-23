@@ -42,7 +42,8 @@ button {
 }
 button:hover:not(:disabled) { background: var(--status-teal); }
 button:disabled { opacity: .6; cursor: default; }
-.licence { margin-top: 10px; font-size: 11px; }
+.unofficial { margin-top: 10px; color: var(--status-dark); font-weight: 600; }
+.licence { margin-top: 4px; font-size: 11px; }
 a { color: var(--status-teal); }
 :focus-visible { outline: 2px solid var(--status-teal); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
