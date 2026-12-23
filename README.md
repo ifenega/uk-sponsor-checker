@@ -20,6 +20,7 @@ Chrome warns that the extension can read data on all websites. It needs this to 
 
 - **Highlight a company name** (up to 80 characters) to see the card. Press Esc or click elsewhere to close it.
 - **Press Alt+S** (Option+S on a Mac) to check highlighted text on a site where automatic checks are off. Change the shortcut at `chrome://extensions/shortcuts`.
+- **Click Search the web** on a result to look the company up on Google in a new tab, since the register does not list websites.
 - **Click the toolbar icon** to type a name, switch automatic checks on or off for the current site, or update the register.
 
 | Result | Meaning |
@@ -39,7 +40,7 @@ UK Visas and Immigration publishes the register as a CSV on GOV.UK, and updates 
 2. If there is a new release, it downloads the file (about 11 MB), rebuilds the index and stores it in IndexedDB.
 3. It rejects a file that has different columns, malformed rows, fewer than 100,000 rows, a drop of more than 20%, or an address outside GOV.UK. The current data stays in use, and the popup shows the reason.
 
-These are the only network requests the extension makes.
+These are the only network requests the extension makes by itself. **Search the web** opens Google with the sponsor's registered name and town, only when you click it.
 
 ## How matching works
 

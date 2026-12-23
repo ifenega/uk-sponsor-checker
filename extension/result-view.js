@@ -32,6 +32,9 @@ globalThis.SponsorResultView = (() => {
     .sc-item + .sc-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bg-accent-soft); }
     .sc-row { display: flex; align-items: baseline; gap: 10px; }
     .sc-name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .sc-details { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .sc-search { flex: none; margin-left: auto; color: var(--status-teal); font-size: 12px; text-decoration: none; border-radius: 4px; }
+    .sc-search:hover { text-decoration: underline; }
     .sc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
     .sc-tag {
       padding: 1px 8px; border-radius: 999px; border: 1px solid var(--bg-accent-soft);
@@ -75,13 +78,24 @@ globalThis.SponsorResultView = (() => {
     return el('div', 'sc-tags', ...tags, hidden > 0 && el('span', 'sc-tag', `+${hidden} more`));
   }
 
+  /** The register has no websites, so offer a search. Nothing is sent until it is clicked. */
+  function searchLink({ name, tradingName, town }) {
+    const link = el('a', 'sc-search', 'Search the web ↗');
+    const terms = [tradingName, name, town].filter(Boolean).join(' ');
+    link.href = `https://www.google.com/search?${new URLSearchParams({ q: terms })}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer'; // do not tell Google which job page this came from
+    link.setAttribute('aria-label', `Search the web for ${name} (opens in a new tab)`);
+    return link;
+  }
+
   function renderMatch(match, showScore) {
     const details = [match.town, match.tradingName && `trading as ${match.tradingName}`].filter(Boolean).join(' · ');
     return el(
       'li',
       'sc-item',
       el('div', 'sc-row', el('span', 'sc-name', match.name), showScore && el('span', 'sc-score', `${match.confidence}%`)),
-      details && el('p', 'sc-muted', details),
+      el('div', 'sc-details', details && el('p', 'sc-muted', details), searchLink(match)),
       renderRoutes(match),
       !match.skilledWorker && el('p', 'sc-flag', 'Licensed, but not for Skilled Worker'),
       match.bRated && el('p', 'sc-flag', 'B rating: cannot issue new certificates of sponsorship'),
