@@ -4,6 +4,10 @@ A Chrome extension that tells you whether a UK employer can sponsor a visa. High
 
 Lookups run entirely in the browser, work offline, and use no third-party libraries.
 
+<img src="docs/card.png" width="720" alt="The word Google highlighted on a job page. A card below it reads: Licensed sponsor, name match 97%, Google (UK) Limited, London, with the Skilled Worker and Global Business Mobility visa routes.">
+
+*A real lookup on an example page.*
+
 ## Install
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
