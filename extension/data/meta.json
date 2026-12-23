@@ -1,0 +1,10 @@
+{
+  "csvUrl": "https://assets.publishing.service.gov.uk/media/6b2a5d1f337626e2f3df8cd8/SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-22.csv",
+  "publishedAt": "2026-12-22T11:39:17+00:00",
+  "registerDate": "2026-12-22",
+  "rulesVersion": 1,
+  "rowCount": 142486,
+  "sponsorCount": 127247,
+  "sha256": "d2324370f93db45bb0e11e650af3b0df2f53b919020cc0a3c4ebdc5078562bcf",
+  "builtAt": "2026-12-23T02:20:18.164Z"
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <title>UK Visa Sponsor Checker</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="result-view.js" defer></script>
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <h1>UK Visa Sponsor Checker</h1>
+    <label class="visually-hidden" for="query">Company name</label>
+    <input id="query" type="search" placeholder="Company name" maxlength="80" autocomplete="off" spellcheck="false" autofocus>
+    <div id="result" role="status"></div>
+
+    <label id="site-row" class="site" hidden>
+      <span>Check text I highlight on <strong id="site-name"></strong></span>
+      <input id="site-switch" type="checkbox" role="switch">
+    </label>
+
+    <footer>
+      <p id="old-data" class="notice" hidden></p>
+      <p id="update-error" class="notice" hidden></p>
+      <div class="register">
+        <p><span id="register-date">Loading the register…</span><br><span id="sponsor-count"></span></p>
+        <button id="update" type="button">Update now</button>
+      </div>
+      <p class="licence">
+        Contains public sector information licensed under the
+        <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noreferrer">Open Government Licence v3.0</a>.
+      </p>
+    </footer>
+  </body>
+</html>
