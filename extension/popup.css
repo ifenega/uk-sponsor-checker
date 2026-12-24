@@ -9,7 +9,8 @@ body {
   width: 360px; margin: 0; padding: 16px; background: var(--bg-surface); color: var(--text-primary);
   font: 400 13px/1.45 system-ui, -apple-system, Inter, sans-serif;
 }
-h1 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--status-dark); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+h1 { margin: 0; font-size: 15px; font-weight: 600; color: var(--status-dark); }
 p { margin: 0; }
 #query {
   width: 100%; padding: 10px 14px; border: 1px solid var(--bg-accent-soft); border-radius: 14px;
@@ -23,16 +24,18 @@ p { margin: 0; }
   margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--bg-accent-soft); cursor: pointer;
 }
 .site strong { font-weight: 600; overflow-wrap: anywhere; }
-.site input {
+.power { display: flex; align-items: center; gap: 8px; color: var(--status-dark); font-size: 12px; font-weight: 600; cursor: pointer; }
+.off-note { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--bg-accent-soft); color: var(--text-muted); }
+.switch {
   appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0;
   border-radius: 999px; background: var(--text-muted); cursor: pointer; transition: background .15s;
 }
-.site input::before {
+.switch::before {
   content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
   background: #fff; transition: transform .15s;
 }
-.site input:checked { background: var(--status-teal); }
-.site input:checked::before { transform: translateX(16px); }
+.switch:checked { background: var(--status-teal); }
+.switch:checked::before { transform: translateX(16px); }
 footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--bg-accent-soft); font-size: 12px; color: var(--text-muted); }
 .register { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .notice { margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg-accent-soft); color: var(--status-dark); font-weight: 600; }

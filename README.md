@@ -12,14 +12,16 @@ Lookups run entirely in the browser, work offline, and use no third-party librar
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Choose **Load unpacked** and select the `extension/` folder.
-3. Reload any job pages that were already open.
+
+It works straight away in tabs that are already open, with no need to refresh them.
 
 Chrome warns that the extension can read data on all websites. It needs this to see the text you highlight on any job board or careers page. That text is never sent anywhere.
 
 ## Use
 
 - **Highlight a company name** (up to 80 characters) to see the card. Press Esc or click elsewhere to close it.
-- **Press Alt+S** (Option+S on a Mac) to check highlighted text on a site where automatic checks are off. Change the shortcut at `chrome://extensions/shortcuts`.
+- **Turn it on or off** with the switch at the top of the toolbar popup. While it is off, nothing appears on any page and the toolbar icon shows OFF. You can still search in the popup.
+- **Press Alt+S** (Option+S on a Mac) to check highlighted text on a single site where you turned automatic checks off. Change the shortcut at `chrome://extensions/shortcuts`.
 - **Click Search the web** on a result to look the company up on Google in a new tab, since the register does not list websites.
 - **Click the toolbar icon** to type a name, switch automatic checks on or off for the current site, or update the register.
 
@@ -81,7 +83,7 @@ extension/
   background.js        service worker: lookups and daily updates
   content.js           highlight detection and the card
   result-view.js       result layout shared by the card and the popup
-  popup.html|css|js    manual search, site switch, register status
+  popup.html|css|js    manual search, on/off switches, register status
   lib/normalize.js     name normalization (bump RULES_VERSION when it changes)
   lib/build-index.js   CSV to index, with the safety checks
   lib/search.js        matching and scoring

@@ -84,6 +84,42 @@ ensureAlarm();
 chrome.alarms.onAlarm.addListener(({ name }) => { if (name === ALARM) updateIfDue(); });
 chrome.runtime.onStartup.addListener(updateIfDue);
 
+// ---- Pages that were already open ----
+
+// Chrome adds the content script only to pages loaded after the extension starts. Without this,
+// tabs opened before it was installed, updated or switched on would need a refresh.
+
+/** Make sure highlighting works in a tab, adding the content script if it is missing. */
+async function ensureRunning(tabId) {
+  const isRunning = await chrome.tabs.sendMessage(tabId, { type: 'PING' }).catch(() => false);
+  if (isRunning) return;
+  const { js } = chrome.runtime.getManifest().content_scripts[0];
+  await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: js, injectImmediately: true });
+}
+
+async function startInOpenTabs() {
+  // Session storage is emptied when the browser or the extension restarts, but not when only this worker does.
+  const { started } = await chrome.storage.session.get('started');
+  if (started) return;
+  await chrome.storage.session.set({ started: true });
+  const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'], discarded: false });
+  // Some pages refuse, such as the Chrome Web Store. One tab must not hold up the others.
+  for (const { id } of tabs) ensureRunning(id).catch(() => {});
+}
+startInOpenTabs();
+
+// ---- Main switch ----
+
+async function showSwitch() {
+  const { enabled } = await chrome.storage.local.get({ enabled: true });
+  await chrome.action.setBadgeBackgroundColor({ color: '#646465' });
+  await chrome.action.setBadgeTextColor({ color: '#FFFFFF' });
+  await chrome.action.setBadgeText({ text: enabled ? '' : 'OFF' });
+  await chrome.action.setTitle({ title: enabled ? 'Check a UK visa sponsor' : 'Check a UK visa sponsor (highlighting is off)' });
+}
+showSwitch();
+chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.enabled) showSwitch(); });
+
 // ---- Messages ----
 
 async function getStatus() {
@@ -97,6 +133,8 @@ async function getStatus() {
   };
 }
 
+const isExtensionPage = (sender) => Boolean(sender.url?.startsWith(chrome.runtime.getURL('')));
+
 const handlers = {
   async CHECK_SPONSOR({ query }) {
     const { matcher, meta } = await getRegister();
@@ -105,9 +143,14 @@ const handlers = {
   },
   GET_STATUS: getStatus,
   async UPDATE_NOW(_message, sender) {
-    if (!sender.url?.startsWith(chrome.runtime.getURL(''))) throw new Error('Not allowed from a web page.');
+    if (!isExtensionPage(sender)) throw new Error('Not allowed from a web page.');
     await updateRegister();
     return getStatus();
+  },
+  async ENSURE_RUNNING({ tabId }, sender) {
+    if (!isExtensionPage(sender)) throw new Error('Not allowed from a web page.');
+    // Refused on pages Chrome protects, which is not worth reporting: the popup's search still works there.
+    return { running: await ensureRunning(tabId).then(() => true, () => false) };
   },
 };
 
@@ -124,8 +167,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true; // the response is asynchronous
 });
 
-chrome.commands.onCommand.addListener((command, tab) => {
+chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command !== 'check-selection' || !tab?.id) return;
-  // Pages without the content script (Chrome's own pages, the Web Store) have no receiver.
-  chrome.tabs.sendMessage(tab.id, { type: 'CHECK_SELECTION' }).catch(() => {});
+  try {
+    await ensureRunning(tab.id);
+    await chrome.tabs.sendMessage(tab.id, { type: 'CHECK_SELECTION' });
+  } catch {
+    // Chrome does not allow extensions on its own pages or the Web Store.
+  }
 });

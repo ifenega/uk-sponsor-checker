@@ -1,4 +1,4 @@
-// Manual lookup, the switch for the current site, and the state of the register.
+// Manual lookup, the on/off switches, and the state of the register.
 
 const { CSS, el, render } = globalThis.SponsorResultView;
 const $ = (id) => document.getElementById(id);
@@ -36,22 +36,39 @@ $('query').addEventListener('input', () => {
   typing = setTimeout(search, 120);
 });
 
-// ---- Site switch ----
+// ---- On/off switches ----
 
-const readDisabled = async () => (await chrome.storage.local.get('disabledSites')).disabledSites ?? [];
+const readSwitches = () => chrome.storage.local.get({ enabled: true, disabledSites: [] });
+let site = null; // stays null on Chrome's own pages, which have nothing to switch
 
-async function showSite() {
+async function showSwitches() {
+  const { enabled, disabledSites } = await readSwitches();
+  $('power').checked = enabled;
+  $('power-label').textContent = enabled ? 'On' : 'Off';
+  $('power-row').hidden = false; // hidden until now so it never shows the wrong state
+  $('off-note').hidden = enabled;
+  $('site-row').hidden = !enabled || !site;
+  $('site-name').textContent = site;
+  $('site-switch').checked = !disabledSites.includes(site);
+}
+
+async function findSite() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const url = URL.canParse(tab?.url) ? new URL(tab.url) : null;
-  if (!url || !/^https?:$/.test(url.protocol)) return; // Chrome's own pages have nothing to switch
-  $('site-name').textContent = url.hostname;
-  $('site-switch').checked = !(await readDisabled()).includes(url.hostname);
-  $('site-row').hidden = false;
-  $('site-switch').addEventListener('change', async ({ target }) => {
-    const others = (await readDisabled()).filter((site) => site !== url.hostname);
-    await chrome.storage.local.set({ disabledSites: target.checked ? others : [...others, url.hostname] });
-  });
+  if (!url || !/^https?:$/.test(url.protocol)) return;
+  site = url.hostname;
+  await showSwitches();
+  await ask({ type: 'ENSURE_RUNNING', tabId: tab.id });
 }
+
+$('power').addEventListener('change', async ({ target }) => {
+  await chrome.storage.local.set({ enabled: target.checked });
+  await showSwitches();
+});
+$('site-switch').addEventListener('change', async ({ target }) => {
+  const others = (await readSwitches()).disabledSites.filter((name) => name !== site);
+  await chrome.storage.local.set({ disabledSites: target.checked ? others : [...others, site] });
+});
 
 // ---- Register ----
 
@@ -96,7 +113,8 @@ async function update() {
 }
 $('update').addEventListener('click', update);
 
-showSite();
+showSwitches();
+findSite();
 ask({ type: 'GET_STATUS' }).then((status) => {
   showStatus(status);
   if (status.updating) update(); // joins the check already running, and shows its result

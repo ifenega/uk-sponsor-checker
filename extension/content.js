@@ -1,6 +1,10 @@
 // Watches for highlighted text and shows the result next to it.
 
 (() => {
+  // The background worker also adds this script to pages that were already open, so it can arrive twice.
+  if (globalThis.sponsorCheckerRunning) return;
+  globalThis.sponsorCheckerRunning = true;
+
   const { CSS, el, render } = globalThis.SponsorResultView;
   const MAX_SELECTION = 80;
   const GAP = 8; // space between the highlighted text and the card, and the window edge
@@ -29,22 +33,25 @@
   let host = null;
   let anchorRange = null;
   let latestRequest = 0;
-  let siteEnabled = true;
+  let enabled = false; // the main switch. Off until the saved setting has been read
+  let siteEnabled = false;
 
-  // ---- Per-site switch ----
+  // ---- On/off switches ----
 
   /** The site in the address bar, even when this script runs inside an embedded frame. */
   const siteName = (() => {
     const outermost = [...(location.ancestorOrigins ?? [])].at(-1);
     return URL.canParse(outermost) ? new URL(outermost).hostname : location.hostname;
   })();
-  const applySites = (sites = []) => {
-    siteEnabled = !sites.includes(siteName);
-    if (!siteEnabled) close();
-  };
-  chrome.storage.local.get('disabledSites').then(({ disabledSites }) => applySites(disabledSites));
+  async function readSwitches() {
+    const saved = await chrome.storage.local.get({ enabled: true, disabledSites: [] });
+    enabled = saved.enabled;
+    siteEnabled = !saved.disabledSites.includes(siteName);
+    if (!enabled || !siteEnabled) close();
+  }
+  readSwitches();
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.disabledSites) applySites(changes.disabledSites.newValue);
+    if (area === 'local' && (changes.enabled || changes.disabledSites)) readSwitches();
   });
 
   // ---- Reading the selection ----
@@ -145,7 +152,7 @@
   }
 
   const onMouseUp = (event) => {
-    if (event.button !== 0 || !siteEnabled || event.target === host) return;
+    if (event.button !== 0 || !enabled || !siteEnabled || event.target === host) return;
     setTimeout(() => check({ explicit: false })); // let the browser finish updating the selection
   };
   const onMouseDown = (event) => { if (host && event.target !== host) close(); };
@@ -169,8 +176,9 @@
     for (const [type, listener] of listeners) removeEventListener(type, listener, { capture: true });
   }
 
-  // The keyboard shortcut works even where automatic checks are switched off.
-  chrome.runtime.onMessage.addListener((message) => {
-    if (message?.type === 'CHECK_SELECTION' && document.hasFocus()) check({ explicit: true });
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === 'PING') sendResponse(true);
+    // The keyboard shortcut works on a site that is switched off, but not when the main switch is off.
+    if (message?.type === 'CHECK_SELECTION' && enabled && document.hasFocus()) check({ explicit: true });
   });
 })();

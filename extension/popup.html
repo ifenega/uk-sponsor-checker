@@ -8,14 +8,18 @@
     <script src="popup.js" defer></script>
   </head>
   <body>
-    <h1>UK Visa Sponsor Checker</h1>
+    <header>
+      <h1>UK Visa Sponsor Checker</h1>
+      <label id="power-row" class="power" hidden><span id="power-label"></span><input id="power" class="switch" type="checkbox" role="switch" aria-label="Check text I highlight on web pages"></label>
+    </header>
     <label class="visually-hidden" for="query">Company name</label>
     <input id="query" type="search" placeholder="Company name" maxlength="80" autocomplete="off" spellcheck="false" autofocus>
     <div id="result" role="status"></div>
 
+    <p id="off-note" class="off-note" hidden>Highlighting is off on every site. You can still search here.</p>
     <label id="site-row" class="site" hidden>
       <span>Check text I highlight on <strong id="site-name"></strong></span>
-      <input id="site-switch" type="checkbox" role="switch">
+      <input id="site-switch" class="switch" type="checkbox" role="switch">
     </label>
 
     <footer>
